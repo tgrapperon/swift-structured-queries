@@ -66,6 +66,14 @@ struct ReminderTag: Equatable {
   let tagID: Int
 }
 
+import Tagged
+@Table("taggedItem")
+struct TaggedItem: Equatable {
+  let id: Int
+  let tag: Tagged<ReminderTag, LUUID>
+  let maybeTag: Tagged<ReminderTag, LUUID>?
+}
+
 extension Database {
   static func `default`() throws -> Database {
     let db = try Database()
@@ -141,6 +149,15 @@ extension Database {
     try execute(
       """
       CREATE INDEX "index_remindersTags_on_tagID" ON "remindersTags"("tagID")
+      """
+    )
+    try execute(
+      """
+      CREATE TABLE "taggedItem" (
+        "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+        "tag" TEXT NOT NULL,
+        "maybeTag" TEXT
+      )
       """
     )
   }
@@ -244,6 +261,8 @@ extension Database {
       ReminderTag(reminderID: 2, tagID: 4)
       ReminderTag(reminderID: 4, tagID: 1)
       ReminderTag(reminderID: 4, tagID: 2)
+      TaggedItem(id: 1, tag: .init(rawValue: LUUID(uuidString: UUID(1).uuidString)), maybeTag: nil)
+      TaggedItem(id: 2, tag: .init(rawValue: LUUID(uuidString: UUID(2).uuidString)), maybeTag: .init(rawValue: LUUID(uuidString: UUID(3).uuidString)))
     }
     .forEach(execute)
   }
